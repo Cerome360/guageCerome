@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-09T22:40Z (ci: add the supply-chain malware scan gate)
+Last updated: 2026-12-18T11:39Z (test: cover policy decoder boundaries)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
@@ -40,7 +40,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 86 | 90 | 95% |
+| 7 (backlog) | Backlog | 90 | 94 | 95% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -317,6 +317,11 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.79** feat(report): version the JSON envelope and pin its decoded schema. M. Deps: 2.6, 3.7. Done when: `internal/report/json.go` emits `schema_version` first through a named constant documented as changing only on a breaking shape change; `testdata/golden/schema-v1.json` is decoded with `json.Decoder.DisallowUnknownFields` by `internal/report/schema_version_test.go`, which asserts the names and types of the envelope, accounts, snapshot, thresholds, flags, signers, findings and facts and rejects an unknown top-level key; every JSON golden gains only the new field; `go test ./internal/report -run TestJSONSchemaVersion -race -count=1` passes. Issue #191 asked for ID 7.21, which `main` already uses for source cancellation, so this row takes the next free ID in Phase 7. (done 2026-11-25; issue #191)
 - [x] **7.80** test(report): missing and mismatch accounts still render partial results. S. Deps: 2.6, 3.3. Done when: `internal/report/partial_test.go` renders one report with a normal, a missing and a skipped mismatch account, each with a snapshot ID; text contains all three IDs, one `not found on this endpoint` line, one `no state read:` line and exactly one `limits:` line; JSON decodes to three entries with the right missing and skipped flags and neither flag on the normal entry; zero thresholds and an empty signer slice print `low 0, medium 0, high 0` and `signers: 0` and the exit line matches `ExitCode`; `go test ./internal/report -run TestMixedAccountOutcomes -race -count=1` passes. Issue #192 asked for ID 7.22, which `main` already uses for SEP-1 hostnames, so this row takes the next free ID in Phase 7. (done 2026-11-25; issue #192)
 - [x] **7.90** feat(cli): support `--fail-on info` across `check` and `audit`, and align stale docs (`README.md`, `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md`, `PRD.md`, `docs/WAVE_SUBMISSION.md`, `site/guides.html`). XS. Deps: 2.9. Done when: `parseFailOn` accepts `info`, `check` and `audit` document and accept `high|warn|info`, `cmd/stellar-gauge/cli_test.go` verifies exit 1 on unaccepted info findings and exit 0 when accepted, and stale 16-rule / unimplemented-markdown / Wave count claims are updated. (done 2026-11-28)
+- [x] **7.91** test(policy): distinguish missing and malformed files from a valid policy. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `LoadFile` directly (#351).
+- [x] **7.92** test(policy): preserve TOML positions and quoted keys while ignoring unrelated errors. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `parseDetail` directly (#352).
+- [x] **7.93** test(policy): require a complete 56-byte seed-shaped token with a valid prefix. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `containsSeed` directly (#353).
+- [x] **7.94** test(policy): match the mixed-case base32 alphabet for all 256 byte values. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `base32Byte` directly (#354).
+
 ## 6. Dependency map (critical path)
 
 `0.2, 0.4 -> 1.1 -> 1.4 -> 2.1 -> 2.2, 2.3, 2.5 -> 2.7 -> 2.8 -> 2.9 -> 3.1 to 3.5 -> 3.7 -> 4.1 -> 4.8`
@@ -367,6 +372,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-18 | Test file loading, TOML diagnostics, seed token boundaries and base32 bytes directly (#351–354). | 7.91–7.94 |
 | 2026-11-30 | Docs sync after task 5.12 merged: `scripts/sync_readme.py` regenerated the README metrics block and the two count badges, which had stayed at 17 rules and 369 tests while `main` carried 18 and 381, and the overview heading on `site/index.html` now reads "Eighteen rules" instead of "Sixteen". No code, no test and no rule changed in this pull request. | 5.12 |
 | 2026-11-30 | Task 5.12 lands on `main`: the five coordinator commits were rebased from `feat/5.12-coordinator-docs-site` onto `cad41dd`, dropping `88ee828` because it is the pre-squash copy of the `--fail-on info` change that `main` already carries. Every doc conflict `git merge-tree` reported came from that duplicate base and none survived the rebase, and no code changed in the move. | 5.12 |
 | 2026-11-28 | docs(site): update all static site pages (`site/*.html`), `README.md` rule prose, `ARCHITECTURE_ESSENTIALS.md`, and `PRD.md` for 18 live rules and the `coordinator` policy key / fact line. | 5.12 |
