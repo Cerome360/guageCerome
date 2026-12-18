@@ -31,6 +31,12 @@ jobs:
         run: go build ./...
       - name: test
         run: go test ./... -race -count=1
+      - name: docs consistency
+        run: |
+          python3 scripts/test_fixture_index.py
+          python3 scripts/test_docs_counts.py
+          python3 scripts/test_badge_sync.py
+          python3 scripts/test_badge_rules.py
       - name: staticcheck
         run: |
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
