@@ -3,12 +3,21 @@ package report_test
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
 	"github.com/posture-sec/guage/internal/model"
 	"github.com/posture-sec/guage/internal/report"
 )
+
+type errWriter struct {
+	err error
+}
+
+func (e errWriter) Write([]byte) (int, error) {
+	return 0, e.err
+}
 
 func sampleDiffReport(hasDiff bool) model.DiffReport {
 	d := model.DiffReport{
@@ -125,4 +134,225 @@ func TestDiffMarkdown(t *testing.T) {
 	if !strings.Contains(md, "**+ Added:**") {
 		t.Errorf("Markdown output missing added signer")
 	}
+}
+
+func fullDiffReport() model.DiffReport {
+	return model.DiffReport{
+		Banner:         "Custom review banner",
+		ToolVersion:    "v0.2.0\x1b[31m",
+		Network:        "Test SDF Network\u200b",
+		BaselineLedger: 2000,
+		CurrentLedger:  2042,
+		HasDiff:        true,
+		ExitCode:       model.ExitFindings,
+		Accounts: []model.AccountDiff{
+			{
+				AccountID: "GA7QMISSING",
+				Missing:   true,
+			},
+			{
+				AccountID:   "GA7QUNBASELINED",
+				Unbaselined: true,
+			},
+			{
+				AccountID: "GA7QINSYNC",
+			},
+			{
+				AccountID: "GA7QDRIFT\x1b[31m",
+				Thresholds: []model.ThresholdDiff{
+					{Tier: "high", Old: 2, New: 1},
+				},
+				Signers: []model.SignerDiff{
+					{Key: "GBADDED", Type: model.SignerEd25519, Weight: 2, Kind: "added"},
+					{Key: "GBREMOVED", Type: model.SignerPreAuthTx, Weight: 1, Kind: "removed"},
+					{Key: "GBCHANGED", Type: model.SignerHashX, OldWeight: 1, Weight: 5, Kind: "weight_changed"},
+				},
+				Flags: []model.FlagDiff{
+					{Flag: "auth_revocable", Old: true, New: false},
+				},
+				HomeDomain: &model.DomainDiff{
+					Old: "",
+					New: "after.example.org",
+				},
+			},
+			{
+				AccountID: "GA7QDOMAINCLEARED",
+				HomeDomain: &model.DomainDiff{
+					Old: "before.example.org",
+					New: "",
+				},
+			},
+		},
+	}
+}
+
+func TestDiffTextBoundary(t *testing.T) {
+	t.Parallel()
+
+	t.Run("writer error is returned on no-diff path", func(t *testing.T) {
+		t.Parallel()
+		writeErr := errors.New("disk full")
+		err := report.DiffText(errWriter{err: writeErr}, model.DiffReport{})
+		if !errors.Is(err, writeErr) {
+			t.Fatalf("DiffText(errWriter, empty) error = %v, want %v", err, writeErr)
+		}
+	})
+
+	t.Run("writer error is returned on diff path", func(t *testing.T) {
+		t.Parallel()
+		writeErr := errors.New("broken pipe")
+		err := report.DiffText(errWriter{err: writeErr}, fullDiffReport())
+		if !errors.Is(err, writeErr) {
+			t.Fatalf("DiffText(errWriter, drift) error = %v, want %v", err, writeErr)
+		}
+	})
+
+	t.Run("zero value report uses default banner and no-drift body", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		if err := report.DiffText(&buf, model.DiffReport{}); err != nil {
+			t.Fatalf("DiffText(empty) failed: %v", err)
+		}
+		out := buf.String()
+		for _, want := range []string{
+			"=== BASELINE REVIEW BANNER ===\n" + model.BaselineBanner + "\n==============================",
+			"Gauge  (baseline diff)",
+			"network: ",
+			"baseline ledger: 0 | current ledger: 0",
+			"all accounts match baseline (no drift detected)",
+			report.Limits,
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("DiffText(empty) missing %q in:\n%s", want, out)
+			}
+		}
+		if strings.Contains(out, "drift detected from baseline:") {
+			t.Errorf("DiffText(empty) unexpectedly reported drift:\n%s", out)
+		}
+	})
+
+	t.Run("representative multi-account drift renders every branch and sanitizes strings", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		if err := report.DiffText(&buf, fullDiffReport()); err != nil {
+			t.Fatalf("DiffText(full) failed: %v", err)
+		}
+		out := buf.String()
+		for _, want := range []string{
+			"Custom review banner",
+			"Gauge v0.2.0 (baseline diff)",
+			"network: Test SDF Network",
+			"baseline ledger: 2000 | current ledger: 2042",
+			"drift detected from baseline:",
+			"account GA7QMISSING: missing on chain",
+			"account GA7QUNBASELINED: not present in baseline",
+			"account GA7QINSYNC: in sync",
+			"account GA7QDRIFT:",
+			"high: changed from 2 to 1",
+			"+ added: GBADDED (weight: 2, type: ed25519)",
+			"- removed: GBREMOVED (weight: 1, type: pre_auth_tx)",
+			"~ weight changed: GBCHANGED from 1 to 5 (type: hash_x)",
+			"auth_revocable: changed from true to false",
+			"home domain: changed from (none) to after.example.org",
+			"home domain: changed from before.example.org to (none)",
+			report.Limits,
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("DiffText(full) missing %q in:\n%s", want, out)
+			}
+		}
+		for _, forbidden := range []string{"\x1b", "\u200b"} {
+			if strings.Contains(out, forbidden) {
+				t.Errorf("DiffText(full) kept unsanitized sequence %q", forbidden)
+			}
+		}
+	})
+}
+
+func TestDiffMarkdownBoundary(t *testing.T) {
+	t.Parallel()
+
+	t.Run("writer error is returned on no-diff path", func(t *testing.T) {
+		t.Parallel()
+		writeErr := errors.New("disk full")
+		err := report.DiffMarkdown(errWriter{err: writeErr}, model.DiffReport{})
+		if !errors.Is(err, writeErr) {
+			t.Fatalf("DiffMarkdown(errWriter, empty) error = %v, want %v", err, writeErr)
+		}
+	})
+
+	t.Run("writer error is returned on diff path", func(t *testing.T) {
+		t.Parallel()
+		writeErr := errors.New("broken pipe")
+		err := report.DiffMarkdown(errWriter{err: writeErr}, fullDiffReport())
+		if !errors.Is(err, writeErr) {
+			t.Fatalf("DiffMarkdown(errWriter, drift) error = %v, want %v", err, writeErr)
+		}
+	})
+
+	t.Run("zero value report uses default banner and no-drift status", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		if err := report.DiffMarkdown(&buf, model.DiffReport{}); err != nil {
+			t.Fatalf("DiffMarkdown(empty) failed: %v", err)
+		}
+		out := buf.String()
+		for _, want := range []string{
+			"### Baseline Comparison Report",
+			"> **Warning (Baseline Review):** ",
+			model.BaselineBanner,
+			"- **Baseline Ledger:** `0`",
+			"- **Current Ledger:** `0`",
+			"**Status:** All accounts match baseline (no drift detected).",
+			"---",
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("DiffMarkdown(empty) missing %q in:\n%s", want, out)
+			}
+		}
+		if strings.Contains(out, "#### Drift Summary") {
+			t.Errorf("DiffMarkdown(empty) unexpectedly rendered drift summary:\n%s", out)
+		}
+	})
+
+	t.Run("representative multi-account drift renders every branch and sanitizes strings", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		if err := report.DiffMarkdown(&buf, fullDiffReport()); err != nil {
+			t.Fatalf("DiffMarkdown(full) failed: %v", err)
+		}
+		out := buf.String()
+		for _, want := range []string{
+			"### Baseline Comparison Report",
+			"> **Warning (Baseline Review):** Custom review banner",
+			"- **Network:** `Test SDF Network`",
+			"- **Baseline Ledger:** `2000`",
+			"- **Current Ledger:** `2042`",
+			"#### Drift Summary",
+			"##### Account `GA7QMISSING`\n\n- **Status:** Missing on chain",
+			"##### Account `GA7QUNBASELINED`\n\n- **Status:** Not present in baseline",
+			"##### Account `GA7QINSYNC`\n\n- **Status:** In sync with baseline",
+			"##### Account `GA7QDRIFT`",
+			"- **Threshold Changes:**",
+			"  - `high`: changed from `2` to `1`",
+			"- **Signer Changes:**",
+			"  - **+ Added:** `GBADDED` (weight: 2, type: `ed25519`)",
+			"  - **- Removed:** `GBREMOVED` (weight: 1, type: `pre\\_auth\\_tx`)",
+			"  - **~ Weight Changed:** `GBCHANGED` from `1` to `5` (type: `hash\\_x`)",
+			"- **Flag Changes:**",
+			"  - `auth\\_revocable`: changed from `true` to `false`",
+			"- **Home Domain:** changed from `` to `after.example.org`",
+			"- **Home Domain:** changed from `before.example.org` to ``",
+			"---",
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("DiffMarkdown(full) missing %q in:\n%s", want, out)
+			}
+		}
+		for _, forbidden := range []string{"\x1b", "\u200b"} {
+			if strings.Contains(out, forbidden) {
+				t.Errorf("DiffMarkdown(full) kept unsanitized sequence %q", forbidden)
+			}
+		}
+	})
 }
