@@ -175,6 +175,10 @@ backlog() {
     '7.75	type: test	area: policy	test(policy): scan shipped policies for seed-shaped tokens' \
     '7.76	type: test	area: source	test(source): prove Horizon never follows redirects' \
     '7.77	type: test	area: source	test(source): pin integer-only Retry-After parsing and cap' \
+    '7.91	type: test	area: policy	test(policy): pin validEndpoint boundary behaviour' \
+    '7.92	type: test	area: policy	test(policy): pin Account.validate boundary behaviour' \
+    '7.93	type: test	area: policy	test(policy): pin validRole boundary behaviour' \
+    '7.94	type: test	area: policy	test(policy): pin validHomeDomain boundary behaviour' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
