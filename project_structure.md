@@ -83,6 +83,7 @@ guage/
       {accept,roles,roles_keys,roles_mutation,seed_shape,home_domain}_test.go # acceptance refusals, 16x5 role-floor table, seed shape rejection, SEP-1 home domain labels and isolation (3.4, 7.54 to 7.56, 7.63, 7.64)
       example_seed_test.go                 # scans the shipped example and policy fixtures for seed-shaped tokens (7.81)
       unknown_keys_test.go                 # one load names every unknown key, sorted, never a value (7.31)
+      validate_test.go                     # focused boundary tests for validSignerKey, validHostRune and Acceptance.validate (7.91 to 7.93)
     source/
       source.go                           # Source interface and the passphrase comparison
       {horizon,http,errors}.go             # Horizon client: caps, retries, strict decode (2.7)
