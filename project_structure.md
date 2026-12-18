@@ -77,6 +77,7 @@ guage/
     policy/
       {config,expectations,accept}.go      # policy declarations, no decoding or acceptance logic
       {decode,validate,roles}.go           # strict loading, rejection kinds, network passphrases and the Appendix A role floors (2.4, 3.4)
+      decode_test.go                       # file loading, parse details and seed token boundaries (7.91–7.94)
       config_test.go                       # loader tests, including that the shipped example policy loads (2.4)
       coordinator_test.go                  # coordinator policy field loading, normalization and ErrCoordinator validation tests (5.12)
       {endpoint_shape,syntax_position,empty_policy}_test.go # load boundary cases for base URLs, parse positions and empty declarations (7.65 to 7.67)
