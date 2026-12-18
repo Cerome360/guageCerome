@@ -1,7 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-18T17:48Z (PR #407: docs consistency tests and Go 1.27.5)
-Last updated: 2026-12-18T11:39Z (test: cover policy decoder boundaries)
+Last updated: 2026-12-18T18:10Z (PR #407: docs consistency tests and Go 1.27.5)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
