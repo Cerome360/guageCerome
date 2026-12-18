@@ -3,6 +3,7 @@ package report_test
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
@@ -125,4 +126,108 @@ func TestDiffMarkdown(t *testing.T) {
 	if !strings.Contains(md, "**+ Added:**") {
 		t.Errorf("Markdown output missing added signer")
 	}
+}
+
+type failingWriter struct {
+	err error
+}
+
+func (f failingWriter) Write(_ []byte) (int, error) {
+	return 0, f.err
+}
+
+func TestDiffJSONBoundaries(t *testing.T) {
+	t.Parallel()
+
+	t.Run("writer error propagates", func(t *testing.T) {
+		t.Parallel()
+		sentinel := errors.New("disk full")
+		err := report.DiffJSON(failingWriter{err: sentinel}, sampleDiffReport(false))
+		if !errors.Is(err, sentinel) {
+			t.Fatalf("DiffJSON error = %v, want %v", err, sentinel)
+		}
+	})
+
+	t.Run("zero-value diff report encodes with limits and indentation", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		if err := report.DiffJSON(&buf, model.DiffReport{}); err != nil {
+			t.Fatalf("DiffJSON zero value failed: %v", err)
+		}
+		raw := buf.String()
+		if !strings.HasSuffix(raw, "\n") {
+			t.Errorf("DiffJSON output missing trailing newline")
+		}
+		if !strings.Contains(raw, "\n  \"limits\": ") {
+			t.Errorf("DiffJSON output missing two-space indented limits key: %s", raw)
+		}
+		var doc struct {
+			model.DiffReport
+			Limits string `json:"limits"`
+		}
+		if err := json.Unmarshal(buf.Bytes(), &doc); err != nil {
+			t.Fatalf("unmarshal zero-value DiffJSON: %v", err)
+		}
+		if doc.HasDiff {
+			t.Errorf("HasDiff = true, want false")
+		}
+		if doc.Limits != report.Limits {
+			t.Errorf("Limits = %q, want %q", doc.Limits, report.Limits)
+		}
+		if len(doc.Accounts) != 0 {
+			t.Errorf("Accounts len = %d, want 0", len(doc.Accounts))
+		}
+	})
+
+	t.Run("HTML metacharacters are not escaped", func(t *testing.T) {
+		t.Parallel()
+		d := sampleDiffReport(false)
+		d.Network = "net <alpha> & beta"
+		var buf bytes.Buffer
+		if err := report.DiffJSON(&buf, d); err != nil {
+			t.Fatalf("DiffJSON failed: %v", err)
+		}
+		raw := buf.String()
+		if !strings.Contains(raw, "net <alpha> & beta") {
+			t.Errorf("expected unescaped HTML characters in output, got: %s", raw)
+		}
+		if strings.Contains(raw, `\u003c`) || strings.Contains(raw, `\u003e`) || strings.Contains(raw, `\u0026`) {
+			t.Errorf("unexpected HTML escape sequence in output: %s", raw)
+		}
+	})
+
+	t.Run("representative drift report round-trips all fields", func(t *testing.T) {
+		t.Parallel()
+		want := sampleDiffReport(true)
+		var buf bytes.Buffer
+		if err := report.DiffJSON(&buf, want); err != nil {
+			t.Fatalf("DiffJSON drift failed: %v", err)
+		}
+		var doc struct {
+			model.DiffReport
+			Limits string `json:"limits"`
+		}
+		if err := json.Unmarshal(buf.Bytes(), &doc); err != nil {
+			t.Fatalf("unmarshal drift DiffJSON: %v", err)
+		}
+		if !doc.HasDiff {
+			t.Errorf("HasDiff = false, want true")
+		}
+		if doc.BaselineLedger != want.BaselineLedger || doc.CurrentLedger != want.CurrentLedger {
+			t.Errorf("ledgers = (%d, %d), want (%d, %d)",
+				doc.BaselineLedger, doc.CurrentLedger, want.BaselineLedger, want.CurrentLedger)
+		}
+		if doc.ExitCode != want.ExitCode {
+			t.Errorf("ExitCode = %d, want %d", doc.ExitCode, want.ExitCode)
+		}
+		if doc.Limits != report.Limits {
+			t.Errorf("Limits = %q, want %q", doc.Limits, report.Limits)
+		}
+		if len(doc.Accounts) != 1 || doc.Accounts[0].AccountID != want.Accounts[0].AccountID {
+			t.Fatalf("Accounts = %+v, want 1 account %s", doc.Accounts, want.Accounts[0].AccountID)
+		}
+		if doc.Accounts[0].HomeDomain == nil || doc.Accounts[0].HomeDomain.New != "new.org" {
+			t.Errorf("HomeDomain = %+v, want new.org", doc.Accounts[0].HomeDomain)
+		}
+	})
 }
