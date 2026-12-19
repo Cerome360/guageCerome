@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 # Builds the planned GitHub issue backlog from the open tasks in ROADMAP.md.
 #
@@ -218,6 +219,10 @@ backlog() {
     '7.130	type: test	area: ci	test(ci): badge JSON is byte identical across two generations' \
     '7.131	type: test	area: ci	test(ci): each roadmap script rejects a missing argument with exit 2' \
     '7.132	type: feature	area: ci	feat(ci): generate_issues.sh --update rewrites only moved task rows' \
+    '7.134	type: test	area: model	test(model): pin HasHomeDomain boundary behaviour' \
+    '7.135	type: test	area: model	test(model): pin MultiSigCoordinatorEntry boundary behaviour' \
+    '7.136	type: test	area: model	test(model): pin MultiSigCoordinator boundary behaviour' \
+    '7.137	type: test	area: model	test(model): pin isCoordinatorAliasKey boundary behaviour' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \

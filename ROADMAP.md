@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-19T17:36Z (merged main into task branch)
+Last updated: 2026-12-19T17:41Z (merged main into task branch)
 
 Roadmap version: 3
 
@@ -41,7 +41,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 128 | 132 | 96% |
+| 7 (backlog) | Backlog | 132 | 136 | 97% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -360,6 +360,10 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.130** test(ci): badge JSON is byte identical across two generations (issue #217). S. Deps: none. Done when: `render_badge` in `scripts/sync_readme.py` is the only place a badge is formatted, and `scripts/test_badge_json.py` asserts two renders and a reordered dict give the same bytes, sorted keys, a two-space indent and one trailing newline, the key set `{schemaVersion, label, message, color}` with `schemaVersion` 1, and that label, message and color survive. (done 2026-12-19: the test passes and fails with `sort_keys` removed; badge values are unchanged.)
 - [x] **7.131** test(ci): each roadmap script rejects an unknown argument with exit 2 (issue #218). S. Deps: 1.9. Done when: `scripts/roadmap_progress.sh` prints a `usage:` line to stderr and exits 2 for any unrecognized `--*` argument, before or after `--check`, while no arguments and `--check [file]` keep working; `scripts/test_script_args.sh` tables each invocation with its exit code and first output line, never 127, including `check_roadmap_touched.sh --bogus` naming the ref. (done 2026-12-19: the test passes and fails when the usage exit is changed to 0 or 1; `check_roadmap_touched.sh` is unchanged.)
 - [x] **7.132** feat(ci): `generate_issues.sh --update` rewrites only issues whose task row moved (issue #219). M. Deps: none. Done when: one `gh issue list --json number,title,body,labels` call supplies each issue's title, body and labels; with `--update` an issue whose title, generated labels and row-derived sections (the marker, sections 2, 8 and 9) already match is counted unchanged and gets no PATCH; the dry run prints `would update` only for changed rows and the summary reports created, updated and unchanged; `scripts/test_generate_update.sh` puts a `gh` stub first on `PATH` and asserts one PATCH when one row moved, a surviving hand edit on the unmoved row, and zero PATCH calls on a rerun. (done 2026-12-19: the same test against the previous script records 2 PATCH calls with nothing moved.)
+- [x] **7.134** test(model): pin `HasHomeDomain` boundaries (issue #330). S. Deps: none. Done when: `internal/model/account_test.go` returns false for an empty, a whitespace-only, a no-break-space and a next-line home domain and true for a plain, a padded and a one-character host and for a zero-width space, which `strings.TrimSpace` does not trim.
+- [x] **7.135** test(model): pin `MultiSigCoordinatorEntry` boundaries (issue #331). S. Deps: none. Done when: `internal/model/account_test.go` returns ('', '', false) for an empty snapshot, an empty map, a bare suffix and mixed separators, keeps a canonical entry with an empty value present, prefers the canonical key over an earlier alias and picks the lexicographically first alias across separators.
+- [x] **7.136** test(model): pin `MultiSigCoordinator` boundaries (issue #332). S. Deps: none. Done when: `internal/model/account_test.go` returns ('', false) for an empty snapshot and for unrelated keys, ('', true) for a canonical entry with an empty value, the raw value for a canonical or alias entry, and always agrees with `MultiSigCoordinatorEntry`.
+- [x] **7.137** test(model): pin `isCoordinatorAliasKey` boundaries (issue #333). S. Deps: none. Done when: `internal/model/account_test.go` rejects the empty key, each bare suffix, a missing separator, mixed separators, an unlisted separator, wrong case, a trailing space and a trailing segment, and accepts a one-character prefix with each of the four separators, a doubled separator and the canonical key.
 
 ## 6. Dependency map (critical path)
 

@@ -30,7 +30,7 @@ Gauge is read-only and secret-free. It never accepts, stores or echoes a secret 
 <!-- METRICS:START -->
 | Indicator | Value | Source |
 |---|---|---|
-| Unit & Integration Tests | **421 passing** | `go test ./...` |
+| Unit & Integration Tests | **425 passing** | `go test ./...` |
 | Posture Rules | **18 verified** across 4 families | `internal/rules` |
 | Binary | **`stellar-gauge`** | `cmd/stellar-gauge` |
 | Security Guarantee | **Read-only / 0 secret keys** | Architecture spec |

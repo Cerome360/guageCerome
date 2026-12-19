@@ -52,6 +52,7 @@ guage/
       finding_json_test.go                # exact seven Finding JSON keys without omitempty (7.62)
       {facts_identity,facts_declared}_test.go # network verdict without passphrase guard and typed DeclaredFacts.Role (7.57, 7.58)
       coordinator_test.go                 # multisig coordinator entry lookup precedence/aliases and JSON facts (5.12)
+      account_test.go                     # HasHomeDomain, coordinator entry, coordinator and alias-key boundaries (7.134 to 7.137)
       severity_bounds_test.go             # valid severities, marshal refusal and invalid-severity sort order
     strkey/
       {address,checksum,seed}.go           # SEP-23 classify, CRC16 and seed detection (2.2)
