@@ -35,6 +35,8 @@ guage/
     endpoint_flag_test.go                 # duplicate endpoint credential redaction (7.83)
     format.go                             # shared format rejection message (7.40)
     format_flag_test.go                   # shared check and audit format rejection (7.40)
+    format_test.go                        # formatRejection boundary test (7.130)
+    main_test.go                          # main, runCLI and usage boundary tests (7.131 to 7.133)
     facts_test.go                         # the zero-config surface: fact lines, the example policy and the messages that name what to type (3.7)
     g3_test.go                            # fail-closed gate G3 cases (2.10)
     signal_test.go                        # CLI run cancellation on SIGINT/SIGTERM (7.81)
