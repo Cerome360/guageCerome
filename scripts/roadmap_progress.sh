@@ -6,11 +6,25 @@
 #   --check: exit 1 when the committed table between the PROGRESS markers is stale
 set -euo pipefail
 
+usage() {
+  echo "usage: scripts/roadmap_progress.sh [--check] [roadmap-file]" >&2
+  echo "  default: print the table; --check: exit 1 when the committed table is stale" >&2
+  exit 2
+}
+
+# An unknown option is a usage error (exit 2), not a file name: a typo such as --chek must not
+# become "--chek not found" with exit 1, which reads like an operational failure.
 mode="print"
-if [ "${1:-}" = "--check" ]; then
-  mode="check"
-  shift
-fi
+case "${1:-}" in
+  --check)
+    mode="check"
+    shift
+    ;;
+  --*) usage ;;
+esac
+case "${1:-}" in
+  --*) usage ;;
+esac
 file="${1:-ROADMAP.md}"
 
 if [ ! -f "${file}" ]; then

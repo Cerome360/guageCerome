@@ -35,8 +35,8 @@ guage/
     endpoint_flag_test.go                 # duplicate endpoint credential redaction (7.83)
     format.go                             # shared format rejection message (7.40)
     format_flag_test.go                   # shared check and audit format rejection (7.40)
-    format_test.go                        # formatRejection boundary test (7.130)
-    main_test.go                          # main, runCLI and usage boundary tests (7.131 to 7.133)
+    format_test.go                        # formatRejection boundary test (7.138)
+    main_test.go                          # main, runCLI and usage boundary tests (7.139 to 7.141)
     facts_test.go                         # the zero-config surface: fact lines, the example policy and the messages that name what to type (3.7)
     g3_test.go                            # fail-closed gate G3 cases (2.10)
     signal_test.go                        # CLI run cancellation on SIGINT/SIGTERM (7.81)
@@ -54,6 +54,7 @@ guage/
       finding_json_test.go                # exact seven Finding JSON keys without omitempty (7.62)
       {facts_identity,facts_declared}_test.go # network verdict without passphrase guard and typed DeclaredFacts.Role (7.57, 7.58)
       coordinator_test.go                 # multisig coordinator entry lookup precedence/aliases and JSON facts (5.12)
+      account_test.go                     # HasHomeDomain, coordinator entry, coordinator and alias-key boundaries (7.134 to 7.137)
       severity_bounds_test.go             # valid severities, marshal refusal and invalid-severity sort order
     strkey/
       {address,checksum,seed}.go           # SEP-23 classify, CRC16 and seed detection (2.2)
