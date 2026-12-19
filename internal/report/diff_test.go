@@ -236,6 +236,10 @@ type errWriter struct {
 	err error
 }
 
+func (e errWriter) Write([]byte) (int, error) {
+	return 0, e.err
+}
+
 func fullDiffReport() model.DiffReport {
 	return model.DiffReport{
 		Banner:         "Custom review banner",
