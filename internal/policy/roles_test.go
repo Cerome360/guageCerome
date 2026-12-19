@@ -211,6 +211,175 @@ func TestSeverityForOnInputItDoesNotKnow(t *testing.T) {
 	}
 }
 
+func TestSeverityForBoundary(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		role    model.Role
+		ruleID  string
+		emitted model.Severity
+		want    model.Severity
+	}{
+		{
+			name:    "empty role leaves emitted severity unchanged",
+			role:    "",
+			ruleID:  "sig-single-key-high",
+			emitted: model.SevInfo,
+			want:    model.SevInfo,
+		},
+		{
+			name:    "unknown role leaves emitted severity unchanged",
+			role:    model.Role("custodian"),
+			ruleID:  "flag-drift",
+			emitted: model.SevWarn,
+			want:    model.SevWarn,
+		},
+		{
+			name:    "empty rule ID leaves emitted severity unchanged",
+			role:    model.RoleIssuer,
+			ruleID:  "",
+			emitted: model.SevInfo,
+			want:    model.SevInfo,
+		},
+		{
+			name:    "unlisted rule leaves emitted severity unchanged",
+			role:    model.RoleIssuer,
+			ruleID:  "unlisted-rule",
+			emitted: model.SevWarn,
+			want:    model.SevWarn,
+		},
+		{
+			name:    "lower floor never downgrades high finding for other role",
+			role:    model.RoleOther,
+			ruleID:  "sig-single-key-high",
+			emitted: model.SevHigh,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "lower floor never downgrades high finding for distribution role",
+			role:    model.RoleDistribution,
+			ruleID:  "flag-drift",
+			emitted: model.SevHigh,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "equal floor returns emitted severity",
+			role:    model.RoleDistribution,
+			ruleID:  "flag-drift",
+			emitted: model.SevWarn,
+			want:    model.SevWarn,
+		},
+		{
+			name:    "issuer raises single-key-high from info to high",
+			role:    model.RoleIssuer,
+			ruleID:  "sig-single-key-high",
+			emitted: model.SevInfo,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "issuer raises flag-drift from warn to high",
+			role:    model.RoleIssuer,
+			ruleID:  "flag-drift",
+			emitted: model.SevWarn,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "issuer raises flag-undeclared-clawback from warn to high",
+			role:    model.RoleIssuer,
+			ruleID:  "flag-undeclared-clawback",
+			emitted: model.SevWarn,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "treasury raises sig-weight-drift from warn to high",
+			role:    model.RoleTreasury,
+			ruleID:  "sig-weight-drift",
+			emitted: model.SevWarn,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "treasury raises thr-drift from info to high",
+			role:    model.RoleTreasury,
+			ruleID:  "thr-drift",
+			emitted: model.SevInfo,
+			want:    model.SevHigh,
+		},
+		{
+			name:    "distribution raises single-key-high from info to warn",
+			role:    model.RoleDistribution,
+			ruleID:  "sig-single-key-high",
+			emitted: model.SevInfo,
+			want:    model.SevWarn,
+		},
+		{
+			name:    "merchant raises single-key-high from info to warn",
+			role:    model.RoleMerchant,
+			ruleID:  "sig-single-key-high",
+			emitted: model.SevInfo,
+			want:    model.SevWarn,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := SeverityFor(tc.role, tc.ruleID, tc.emitted); got != tc.want {
+				t.Errorf("SeverityFor(%q, %q, %s) = %s, want %s", tc.role, tc.ruleID, tc.emitted, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestExpectsHomeDomainBoundary(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		role model.Role
+		want bool
+	}{
+		{"empty role", "", false},
+		{"unknown role", model.Role("custodian"), false},
+		{"case mismatch", model.Role("Issuer"), false},
+		{"whitespace padded", model.Role(" issuer "), false},
+		{"treasury role", model.RoleTreasury, false},
+		{"distribution role", model.RoleDistribution, false},
+		{"merchant role", model.RoleMerchant, false},
+		{"other role", model.RoleOther, false},
+		{"issuer role expects home domain", model.RoleIssuer, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := ExpectsHomeDomain(tc.role); got != tc.want {
+				t.Errorf("ExpectsHomeDomain(%q) = %t, want %t", tc.role, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAllowsExpectLockedBoundary(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		role model.Role
+		want bool
+	}{
+		{"empty role", "", false},
+		{"unknown role", model.Role("custodian"), false},
+		{"case mismatch", model.Role("Issuer"), false},
+		{"whitespace padded", model.Role(" issuer "), false},
+		{"treasury role", model.RoleTreasury, false},
+		{"distribution role", model.RoleDistribution, false},
+		{"merchant role", model.RoleMerchant, false},
+		{"other role", model.RoleOther, false},
+		{"issuer role allows expect_locked", model.RoleIssuer, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := AllowsExpectLocked(tc.role); got != tc.want {
+				t.Errorf("AllowsExpectLocked(%q) = %t, want %t", tc.role, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestRoleFloorsBoundaries(t *testing.T) {
 	t.Parallel()
 
