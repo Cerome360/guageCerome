@@ -26,7 +26,8 @@
 #   --roadmap FILE  roadmap to read (default ROADMAP.md)
 #   --repo OWNER/NAME  target repository (default posture-sec/guage)
 #   --apply         create the missing issues with gh
-#   --update        also rewrite the body and labels of issues that exist
+#   --update        also rewrite issues whose task row moved: the title, the labels
+#                   or the row-derived sections differ; edits elsewhere survive
 #   --check         fail if an open task has no row, no prose, or a row has no task
 #   --body-for ID   print the PI-1 body for one task to stdout and exit
 #   --include-done  also emit rows for tasks already ticked
@@ -216,6 +217,7 @@ backlog() {
     '7.129	type: test	area: policy	test(policy): pin validHomeDomain boundary behaviour' \
     '7.130	type: test	area: ci	test(ci): badge JSON is byte identical across two generations' \
     '7.131	type: test	area: ci	test(ci): each roadmap script rejects a missing argument with exit 2' \
+    '7.132	type: feature	area: ci	feat(ci): generate_issues.sh --update rewrites only moved task rows' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
@@ -801,22 +803,59 @@ TXT
 
 created=0
 updated=0
+unchanged=0
 planned=0
 skipped=0
 rows_seen=""
 
-# id to issue number for whatever the backlog already created. The contract's
-# marker is what a new body carries; the pre-PI-1 form stays matched so a
-# migration run finds the issues it is rewriting instead of opening doubles.
+# id to issue number for whatever the backlog already created, plus each issue's
+# title, body and labels, all from one list call, so --update can leave an issue
+# alone when its task row has not moved. The contract's marker is what a new body
+# carries; the pre-PI-1 form stays matched so a migration run finds the issues it
+# is rewriting instead of opening doubles.
 declare -A issue_of=()
+issues_json="$(mktemp)"
+trap 'rm -f "${backlog_file}" "${issues_json}"' EXIT
+printf '[]\n' >"${issues_json}"
 if [ "${apply}" -eq 1 ] || [ "${update}" -eq 1 ]; then
+  gh issue list --repo "${repo}" --state all --limit 500 --json number,title,body,labels \
+    --jq '.' >"${issues_json}" 2>/dev/null || printf '[]\n' >"${issues_json}"
   while read -r num marker; do
     [ -n "${marker}" ] && issue_of["${marker}"]="${num}"
-  done < <(gh issue list --repo "${repo}" --state all --limit 500 --json number,body \
-    --jq '.[] | "\(.number) \(.body | split("\n")[0])"' 2>/dev/null | sed -nE \
+  done < <(jq -r '.[] | "\(.number) \(.body | split("\n")[0])"' "${issues_json}" | sed -nE \
       -e 's/^([0-9]+) .*posture-issue: [^ ]*\/([^ ]+) .*/\1 \2/p' \
       -e 's/^([0-9]+) .*gauge-task: ([^ ]+).*/\1 \2/p')
 fi
+
+# The parts of a body that the task row decides: the marker (its wave tier),
+# section 2 (Done when), section 8 (Handoff, which names the tier) and section 9
+# (When to stop, which names unticked Deps). The other sections come from the
+# curated prose and AGENTS.md, so an edit there is a person's and survives.
+row_derived() {
+  awk 'NR == 1 { print; next }
+    /^## [0-9]+ · / { keep = ($2 == "2" || $2 == "8" || $2 == "9") }
+    keep' "$1"
+}
+
+# Whether issue #$1 already matches what this run would write for the current
+# row: same title, the same row-derived sections, and every generated label
+# present. Labels a maintainer added on top do not count as a change.
+issue_current() {
+  local number="$1" body_file="$2" existing
+  existing="$(mktemp)"
+  jq -r --argjson n "${number}" '.[] | select(.number == $n) | .body' "${issues_json}" >"${existing}"
+  local same=1
+  [ "$(jq -r --argjson n "${number}" '.[] | select(.number == $n) | .title' "${issues_json}")" = "${title}" ] || same=0
+  [ "$(row_derived "${existing}")" = "$(row_derived "${body_file}")" ] || same=0
+  local have
+  have="$(jq -r --argjson n "${number}" '.[] | select(.number == $n) | .labels[].name' "${issues_json}")"
+  while IFS= read -r label; do
+    [ -n "${label}" ] || continue
+    printf '%s\n' "${have}" | grep -qxF -- "${label}" || same=0
+  done < <(printf '%s' "${labels}" | tr ',' '\n')
+  rm -f "${existing}"
+  [ "${same}" -eq 1 ]
+}
 
 if [ -n "${body_for}" ]; then
   while IFS=$'\t' read -r id ttype tarea title; do
@@ -891,6 +930,12 @@ while IFS=$'\t' read -r id ttype tarea title; do
   body="$(mktemp)"
   build_body >"${body}"
 
+  if [ -n "${existing}" ] && issue_current "${existing}" "${body}"; then
+    rm -f "${body}"
+    unchanged=$((unchanged + 1))
+    continue
+  fi
+
   if [ "${apply}" -eq 1 ] && [ -n "${existing}" ]; then
     payload="$(mktemp)"
     jq -n --arg title "${title}" --arg body "$(cat "${body}")" \
@@ -940,7 +985,7 @@ if [ "${check}" -eq 1 ]; then
 fi
 
 if [ "${apply}" -eq 1 ]; then
-  echo "generate_issues: ${created} created, ${updated} updated, ${skipped} already present and unchanged"
+  echo "generate_issues: ${created} created, ${updated} updated, ${unchanged} unchanged, ${skipped} ticked or not updated"
 else
-  echo "generate_issues: ${planned} issue(s) planned, ${skipped} already present or ticked (dry run)"
+  echo "generate_issues: ${planned} issue(s) planned, ${unchanged} unchanged, ${skipped} ticked or not updated (dry run)"
 fi
