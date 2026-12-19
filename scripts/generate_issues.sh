@@ -175,10 +175,18 @@ backlog() {
     '7.75	type: test	area: policy	test(policy): scan shipped policies for seed-shaped tokens' \
     '7.76	type: test	area: source	test(source): prove Horizon never follows redirects' \
     '7.77	type: test	area: source	test(source): pin integer-only Retry-After parsing and cap' \
-    '7.91	type: test	area: model	test(facts): pin Validate boundary behaviour at internal/model/facts.go:152' \
-    '7.92	type: test	area: model	test(finding): pin NewFinding boundary behaviour at internal/model/finding.go:25' \
-    '7.93	type: test	area: model	test(finding): pin SortFindings boundary behaviour at internal/model/finding.go:40' \
-    '7.94	type: test	area: model	test(finding): pin fingerprint boundary behaviour at internal/model/finding.go:56' \
+    '7.91	type: test	area: policy	test(policy): distinguish missing and malformed files from a valid policy' \
+    '7.92	type: test	area: policy	test(policy): preserve TOML positions and quoted keys while ignoring unrelated errors' \
+    '7.93	type: test	area: policy	test(policy): require a complete 56-byte seed-shaped token with a valid prefix' \
+    '7.94	type: test	area: policy	test(policy): match the mixed-case base32 alphabet for all 256 byte values' \
+    '7.95	type: test	area: policy	test(errors): pin Error boundary behaviour at internal/policy/errors.go:40' \
+    '7.96	type: test	area: policy	test(errors): pin Is boundary behaviour at internal/policy/errors.go:47' \
+    '7.97	type: test	area: policy	test(errors): pin withDetail boundary behaviour at internal/policy/errors.go:76' \
+    '7.98	type: test	area: policy	test(roles): pin roleFloors boundary behaviour at internal/policy/roles.go:19' \
+    '7.99	type: test	area: model	test(facts): pin Validate boundary behaviour at internal/model/facts.go:152' \
+    '7.100	type: test	area: model	test(finding): pin NewFinding boundary behaviour at internal/model/finding.go:25' \
+    '7.101	type: test	area: model	test(finding): pin SortFindings boundary behaviour at internal/model/finding.go:40' \
+    '7.102	type: test	area: model	test(finding): pin fingerprint boundary behaviour at internal/model/finding.go:56' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
