@@ -199,6 +199,10 @@ backlog() {
     '7.112	type: test	area: policy	test(validate): pin validate boundary behaviour at internal/policy/validate.go:14' \
     '7.113	type: test	area: policy	test(validate): pin validNetwork boundary behaviour at internal/policy/validate.go:57' \
     '7.114	type: test	area: policy	test(validate): pin loopbackHost boundary behaviour at internal/policy/validate.go:104' \
+    '7.115	type: test	area: report	test(diff): pin DiffText boundary behaviour' \
+    '7.116	type: test	area: report	test(diff): pin DiffMarkdown boundary behaviour' \
+    '7.117	type: test	area: report	test(json): pin prepareFacts boundary behaviour' \
+    '7.118	type: test	area: report	test(json): pin sanitizeData boundary behaviour' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
