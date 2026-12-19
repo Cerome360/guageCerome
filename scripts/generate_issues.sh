@@ -175,10 +175,26 @@ backlog() {
     '7.75	type: test	area: policy	test(policy): scan shipped policies for seed-shaped tokens' \
     '7.76	type: test	area: source	test(source): prove Horizon never follows redirects' \
     '7.77	type: test	area: source	test(source): pin integer-only Retry-After parsing and cap' \
-    '7.91	type: test	area: report	test(json): pin JSON boundary behaviour at internal/report/json.go:19' \
-    '7.92	type: test	area: report	test(json): pin prepare boundary behaviour at internal/report/json.go:38' \
-    '7.93	type: test	area: report	test(json): pin sanitizePointer boundary behaviour at internal/report/json.go:144' \
-    '7.94	type: test	area: report	test(markdown): pin Markdown boundary behaviour at internal/report/markdown.go:20' \
+    '7.91	type: test	area: policy	test(policy): distinguish missing and malformed files from a valid policy' \
+    '7.92	type: test	area: policy	test(policy): preserve TOML positions and quoted keys while ignoring unrelated errors' \
+    '7.93	type: test	area: policy	test(policy): require a complete 56-byte seed-shaped token with a valid prefix' \
+    '7.94	type: test	area: policy	test(policy): match the mixed-case base32 alphabet for all 256 byte values' \
+    '7.95	type: test	area: policy	test(errors): pin Error boundary behaviour at internal/policy/errors.go:40' \
+    '7.96	type: test	area: policy	test(errors): pin Is boundary behaviour at internal/policy/errors.go:47' \
+    '7.97	type: test	area: policy	test(errors): pin withDetail boundary behaviour at internal/policy/errors.go:76' \
+    '7.98	type: test	area: policy	test(roles): pin roleFloors boundary behaviour at internal/policy/roles.go:19' \
+    '7.99	type: test	area: model	test(facts): pin Validate boundary behaviour at internal/model/facts.go:152' \
+    '7.100	type: test	area: model	test(finding): pin NewFinding boundary behaviour at internal/model/finding.go:25' \
+    '7.101	type: test	area: model	test(finding): pin SortFindings boundary behaviour at internal/model/finding.go:40' \
+    '7.102	type: test	area: model	test(finding): pin fingerprint boundary behaviour at internal/model/finding.go:56' \
+    '7.103	type: test	area: policy	test(roles): pin SeverityFor boundary behaviour' \
+    '7.104	type: test	area: policy	test(roles): pin ExpectsHomeDomain boundary behaviour' \
+    '7.105	type: test	area: policy	test(roles): pin AllowsExpectLocked boundary behaviour' \
+    '7.106	type: test	area: policy	test(validate): pin nonAcceptable boundary behaviour' \
+    '7.107	type: test	area: report	test(json): pin JSON boundary behaviour at internal/report/json.go:19' \
+    '7.108	type: test	area: report	test(json): pin prepare boundary behaviour at internal/report/json.go:38' \
+    '7.109	type: test	area: report	test(json): pin sanitizePointer boundary behaviour at internal/report/json.go:144' \
+    '7.110	type: test	area: report	test(markdown): pin Markdown boundary behaviour at internal/report/markdown.go:20' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
@@ -233,10 +249,6 @@ G10	gate	ROADMAP.md is current in the merge that most recently touched it.	The r
 7.75	task	Every shipped policy example and fixture is checked for seed-shaped tokens before it leaves the repository.	The loader scans raw policy bytes so a token in a comment cannot evade rejection, but that promise only protects files that pass through the loader. The documented example and every regular file under testdata/policy are shipped inputs too, so a repository-level test keeps accidental key material out of them. It checks both the loader's detector and a byte scan, and it fails if the file set disappears rather than passing vacuously.	Do not add a seed-shaped literal to the test or leave a scratch fixture in the repository. This task does not scan Horizon captures or change the loader.
 7.76	task	A Horizon 302 response is rejected without contacting the host named by Location.	The configured endpoint is the one the operator authorized. Following a redirect would make an additional request to a different host, while the existing client deliberately returns the 302 for classification as ErrStatus. Two loopback listeners make the boundary observable: one returns the redirect and the other proves it received no request for either Account or Network.	The test does not add redirect support, change endpoint normalization or use a real network. It also checks that the redirect URL is not copied into the error.
 7.77	task	Retry-After accepts only positive integer seconds, trims whitespace and caps the delay at five seconds.	The 429 path treats a zero result as no usable server hint and uses the client's own backoff; parsing an HTTP date into a long delay would change that contract. A direct table keeps the parser's empty, date, zero, negative, positive, capped and whitespace-trimmed cases explicit, and checks every result stays non-negative and below the cap.	Do not honor HTTP-date values or change the retry loop, its backoff or which response statuses use Retry-After.
-7.91	task	JSON writes a valid indented envelope with schema_version, limits and unescaped HTML characters, and returns writer errors.	internal/report/json.go defines JSON on the production report surface, and pinning its writer-error, zero-report and representative encoding paths catches regressions before they reach a consumer.	Changing the JSON function signature or the golden corpus is out of scope.
-7.92	task	prepare returns a detached, sanitized copy of a report with sorted findings and non-nil empty collections.	internal/report/json.go defines prepare to sanitize every chain-derived string, normalize nil slices for JSON encoding and sort findings without mutating the caller's report.	Changing the prepare function signature or the golden corpus is out of scope.
-7.93	task	sanitizePointer returns nil for nil and a distinct sanitized string pointer for non-nil inputs.	internal/report/json.go defines sanitizePointer for optional fact strings, and pinning nil, empty, controls-only and representative values keeps pointer handling and sanitization intact.	Changing the sanitizePointer function signature or the golden corpus is out of scope.
-7.94	task	Markdown propagates writer errors and renders zero and representative reports with expected sections, counts and limits footer.	internal/report/markdown.go defines Markdown on the production report surface, and pinning writer errors alongside zero and mixed-account reports catches formatting and error-handling regressions early.	Changing the Markdown function signature or the golden corpus is out of scope.
 PROSE
 }
 
