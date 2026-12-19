@@ -175,9 +175,41 @@ backlog() {
     '7.75	type: test	area: policy	test(policy): scan shipped policies for seed-shaped tokens' \
     '7.76	type: test	area: source	test(source): prove Horizon never follows redirects' \
     '7.77	type: test	area: source	test(source): pin integer-only Retry-After parsing and cap' \
-    '7.91	type: test	area: policy	test(validate): pin validSignerKey boundary behaviour' \
-    '7.92	type: test	area: policy	test(validate): pin validHostRune boundary behaviour' \
-    '7.93	type: test	area: policy	test(validate): pin Acceptance.validate boundary behaviour' \
+    '7.91	type: test	area: policy	test(policy): distinguish missing and malformed files from a valid policy' \
+    '7.92	type: test	area: policy	test(policy): preserve TOML positions and quoted keys while ignoring unrelated errors' \
+    '7.93	type: test	area: policy	test(policy): require a complete 56-byte seed-shaped token with a valid prefix' \
+    '7.94	type: test	area: policy	test(policy): match the mixed-case base32 alphabet for all 256 byte values' \
+    '7.95	type: test	area: policy	test(errors): pin Error boundary behaviour at internal/policy/errors.go:40' \
+    '7.96	type: test	area: policy	test(errors): pin Is boundary behaviour at internal/policy/errors.go:47' \
+    '7.97	type: test	area: policy	test(errors): pin withDetail boundary behaviour at internal/policy/errors.go:76' \
+    '7.98	type: test	area: policy	test(roles): pin roleFloors boundary behaviour at internal/policy/roles.go:19' \
+    '7.99	type: test	area: model	test(facts): pin Validate boundary behaviour at internal/model/facts.go:152' \
+    '7.100	type: test	area: model	test(finding): pin NewFinding boundary behaviour at internal/model/finding.go:25' \
+    '7.101	type: test	area: model	test(finding): pin SortFindings boundary behaviour at internal/model/finding.go:40' \
+    '7.102	type: test	area: model	test(finding): pin fingerprint boundary behaviour at internal/model/finding.go:56' \
+    '7.103	type: test	area: policy	test(roles): pin SeverityFor boundary behaviour' \
+    '7.104	type: test	area: policy	test(roles): pin ExpectsHomeDomain boundary behaviour' \
+    '7.105	type: test	area: policy	test(roles): pin AllowsExpectLocked boundary behaviour' \
+    '7.106	type: test	area: policy	test(validate): pin nonAcceptable boundary behaviour' \
+    '7.107	type: test	area: report	test(json): pin JSON boundary behaviour at internal/report/json.go:19' \
+    '7.108	type: test	area: report	test(json): pin prepare boundary behaviour at internal/report/json.go:38' \
+    '7.109	type: test	area: report	test(json): pin sanitizePointer boundary behaviour at internal/report/json.go:144' \
+    '7.110	type: test	area: report	test(markdown): pin Markdown boundary behaviour at internal/report/markdown.go:20' \
+    '7.111	type: test	area: policy	test(roles): pin ExpectedPassphrase boundary behaviour at internal/policy/roles.go:130' \
+    '7.112	type: test	area: policy	test(validate): pin validate boundary behaviour at internal/policy/validate.go:14' \
+    '7.113	type: test	area: policy	test(validate): pin validNetwork boundary behaviour at internal/policy/validate.go:57' \
+    '7.114	type: test	area: policy	test(validate): pin loopbackHost boundary behaviour at internal/policy/validate.go:104' \
+    '7.115	type: test	area: report	test(diff): pin DiffText boundary behaviour' \
+    '7.116	type: test	area: report	test(diff): pin DiffMarkdown boundary behaviour' \
+    '7.117	type: test	area: report	test(json): pin prepareFacts boundary behaviour' \
+    '7.118	type: test	area: report	test(json): pin sanitizeData boundary behaviour' \
+    '7.119	type: test	area: policy	test(validate): pin validRuleID boundary behaviour' \
+    '7.120	type: test	area: policy	test(validate): pin Acceptable boundary behaviour' \
+    '7.121	type: test	area: report	test(diff): pin DiffJSON boundary behaviour' \
+    '7.122	type: test	area: report	test(exit): pin Exit boundary behaviour' \
+    '7.123	type: test	area: policy	test(validate): pin validSignerKey boundary behaviour' \
+    '7.124	type: test	area: policy	test(validate): pin validHostRune boundary behaviour' \
+    '7.125	type: test	area: policy	test(validate): pin Acceptance.validate boundary behaviour' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \

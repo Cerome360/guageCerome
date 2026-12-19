@@ -77,13 +77,16 @@ guage/
     policy/
       {config,expectations,accept}.go      # policy declarations, no decoding or acceptance logic
       {decode,validate,roles}.go           # strict loading, rejection kinds, network passphrases and the Appendix A role floors (2.4, 3.4)
+      decode_test.go                       # file loading, parse details and seed token boundaries (7.91–7.94)
       config_test.go                       # loader tests, including that the shipped example policy loads (2.4)
       coordinator_test.go                  # coordinator policy field loading, normalization and ErrCoordinator validation tests (5.12)
       {endpoint_shape,syntax_position,empty_policy}_test.go # load boundary cases for base URLs, parse positions and empty declarations (7.65 to 7.67)
+      {accept,roles,roles_keys,roles_mutation,seed_shape,home_domain,validate}_test.go # acceptance refusals, 16x5 role-floor table, seed shape rejection, SEP-1 home domain labels, nonAcceptable and role boundary tests (3.4, 7.54 to 7.56, 7.63, 7.64, 7.91 to 7.94)
       {accept,roles,roles_keys,roles_mutation,seed_shape,home_domain}_test.go # acceptance refusals, 16x5 role-floor table, seed shape rejection, SEP-1 home domain labels and isolation (3.4, 7.54 to 7.56, 7.63, 7.64)
+      validate_test.go                     # focused boundary tests for Config.validate, validNetwork and loopbackHost (7.112 to 7.114)
       example_seed_test.go                 # scans the shipped example and policy fixtures for seed-shaped tokens (7.81)
       unknown_keys_test.go                 # one load names every unknown key, sorted, never a value (7.31)
-      validate_test.go                     # focused boundary tests for validSignerKey, validHostRune and Acceptance.validate (7.91 to 7.93)
+      validate_test.go                     # focused boundary tests for validSignerKey, validHostRune and Acceptance.validate (7.123 to 7.125); boundary behaviour tests for validRuleID and Acceptable (7.119, 7.120)
     source/
       source.go                           # Source interface and the passphrase comparison
       {horizon,http,errors}.go             # Horizon client: caps, retries, strict decode (2.7)
@@ -106,8 +109,9 @@ guage/
     report/
       {text,json,exit}.go                  # P0 renderers, the fact block ahead of the findings, limits footer and outcome mapping (2.6, 3.7)
       markdown.go                         # P1 output: escaped values, fenced evidence, limits footer (5.3)
-      markdown_test.go                    # golden, hostile markup built from fragments, fencing, wording and footer (5.3)
+      markdown_test.go                    # golden, hostile markup built from fragments, fencing, wording, footer and boundary cases (5.3, 7.110)
       report_test.go                      # golden files, sanitization, determinism, exit tests and the fact block in both formats
+      json_test.go                        # focused boundary and representative tests for JSON, prepare and sanitizePointer (7.107 to 7.109)
       json_sanitize_test.go               # exhaustive decoded-JSON string walk and sanitizer cap (7.78)
       schema_version_test.go              # strict v1 envelope decode and unknown-key refusal (7.79)
       partial_test.go                     # normal, missing and skipped accounts in one report (7.80)

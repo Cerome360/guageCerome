@@ -67,3 +67,54 @@ func accepted(ruleID string, severity model.Severity) model.Finding {
 func open(ruleID string, severity model.Severity) model.Finding {
 	return model.NewFinding(ruleID, severity, accountOne, "m", "e")
 }
+
+func TestExitBoundaries(t *testing.T) {
+	t.Parallel()
+
+	openInfo := open("sig-hashx", model.SevInfo)
+	openWarn := open("thr-drift", model.SevWarn)
+	openHigh := open("flag-drift", model.SevHigh)
+	acceptedWarn := accepted("thr-drift", model.SevWarn)
+
+	cleanThenWarn := model.Report{
+		Accounts: []model.AccountReport{
+			{Findings: nil},
+			{Findings: []model.Finding{openWarn}},
+		},
+	}
+
+	acceptedAndBelow := model.Report{
+		Accounts: []model.AccountReport{
+			{Findings: []model.Finding{acceptedWarn}},
+			{Findings: []model.Finding{openInfo}},
+		},
+	}
+
+	for _, tt := range []struct {
+		name   string
+		report model.Report
+		failOn model.Severity
+		want   model.ExitCode
+	}{
+		// Boundary inputs: no findings at or above failOn must return ExitPass.
+		{"empty report at info", model.Report{}, model.SevInfo, model.ExitPass},
+		{"empty report at warn", model.Report{}, model.SevWarn, model.ExitPass},
+		{"empty report at high", model.Report{}, model.SevHigh, model.ExitPass},
+		{"accounts with no findings at info", model.Report{Accounts: []model.AccountReport{{}, {}}}, model.SevInfo, model.ExitPass},
+		{"only accepted and below threshold", acceptedAndBelow, model.SevWarn, model.ExitPass},
+		{"unaccepted warn below high", one(openWarn), model.SevHigh, model.ExitPass},
+
+		// Representative non-boundary inputs: unaccepted findings at or above failOn return ExitFindings.
+		{"unaccepted high above info", one(openHigh), model.SevInfo, model.ExitFindings},
+		{"unaccepted high above warn", one(openHigh), model.SevWarn, model.ExitFindings},
+		{"unaccepted high equals high", one(openHigh), model.SevHigh, model.ExitFindings},
+		{"unaccepted warn on later account", cleanThenWarn, model.SevWarn, model.ExitFindings},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := Exit(tt.report, tt.failOn); got != tt.want {
+				t.Fatalf("Exit(%s) = %d, want %d", tt.name, got, tt.want)
+			}
+		})
+	}
+}
