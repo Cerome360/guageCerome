@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.95 to 7.98, PR #408)
+Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.99 to 7.102, PR #409)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
@@ -40,7 +40,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 94 | 98 | 95% |
+| 7 (backlog) | Backlog | 98 | 102 | 96% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -325,6 +325,10 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.96** test(errors): pin `Is` boundary behaviour at `internal/policy/errors.go:47`. S. Deps: none. Done when: `internal/policy/errors_test.go` pins `(*Error).Is()` returning false for nil, non-`*Error`, and different `ErrorKind`, and true for matching `ErrorKind`. (done 2026-12-17; issue #356)
 - [x] **7.97** test(errors): pin `withDetail` boundary behaviour at `internal/policy/errors.go:76`. S. Deps: none. Done when: `internal/policy/errors_test.go` pins `withDetail` for empty-detail and non-empty-detail inputs. (done 2026-12-17; issue #357)
 - [x] **7.98** test(roles): pin `roleFloors` boundary behaviour at `internal/policy/roles.go:19`. S. Deps: none. Done when: `internal/policy/roles_test.go` pins `roleFloors` returning a non-nil empty map for unknown roles and the expected floor map for `model.RoleIssuer`. (done 2026-12-17; issue #358)
+- [x] **7.99** test(facts): pin `IdentityFacts.Validate` boundary behaviour at `internal/model/facts.go:152`. XS. Deps: none. Done when: `internal/model/facts_test.go` tests nil receiver, zero value, and representative error/valid inputs. (done 2026-12-17; issue #335)
+- [x] **7.100** test(finding): pin `NewFinding` boundary behaviour at `internal/model/finding.go:25`. XS. Deps: none. Done when: `internal/model/finding_test.go` tests empty-string boundary inputs and a representative finding. (done 2026-12-17; issue #336)
+- [x] **7.101** test(finding): pin `SortFindings` boundary behaviour at `internal/model/finding.go:40`. XS. Deps: none. Done when: `internal/model/finding_test.go` tests nil/empty slices without panic and representative multi-tier ordering. (done 2026-12-17; issue #337)
+- [x] **7.102** test(finding): pin `fingerprint` boundary behaviour at `internal/model/finding.go:56`. XS. Deps: none. Done when: `internal/model/finding_test.go` tests empty inputs and representative whitespace-normalized inputs. (done 2026-12-17; issue #338)
 
 ## 6. Dependency map (critical path)
 
@@ -376,6 +380,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-17 | test(model): add focused boundary and representative unit tests for `IdentityFacts.Validate` (`internal/model/facts_test.go`) and `NewFinding`, `SortFindings`, `fingerprint` (`internal/model/finding_test.go`), closing #335, #336, #337, and #338. | 7.99, 7.100, 7.101, 7.102 |
 | 2026-12-17 21:48 | Tasks 7.95 to 7.98 (close #355, #356, #357, #358): pin boundary behaviour of `(*Error).Error`, `(*Error).Is`, and `withDetail` in `internal/policy/errors_test.go`, and `roleFloors` in `internal/policy/roles_test.go`. | 7.95, 7.96, 7.97, 7.98 |
 | 2026-12-18 | Test file loading, TOML diagnostics, seed token boundaries and base32 bytes directly (#351–354). | 7.91–7.94 |
 | 2026-11-30 | Docs sync after task 5.12 merged: `scripts/sync_readme.py` regenerated the README metrics block and the two count badges, which had stayed at 17 rules and 369 tests while `main` carried 18 and 381, and the overview heading on `site/index.html` now reads "Eighteen rules" instead of "Sixteen". No code, no test and no rule changed in this pull request. | 5.12 |

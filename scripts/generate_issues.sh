@@ -183,6 +183,10 @@ backlog() {
     '7.96	type: test	area: policy	test(errors): pin Is boundary behaviour at internal/policy/errors.go:47' \
     '7.97	type: test	area: policy	test(errors): pin withDetail boundary behaviour at internal/policy/errors.go:76' \
     '7.98	type: test	area: policy	test(roles): pin roleFloors boundary behaviour at internal/policy/roles.go:19' \
+    '7.99	type: test	area: model	test(facts): pin Validate boundary behaviour at internal/model/facts.go:152' \
+    '7.100	type: test	area: model	test(finding): pin NewFinding boundary behaviour at internal/model/finding.go:25' \
+    '7.101	type: test	area: model	test(finding): pin SortFindings boundary behaviour at internal/model/finding.go:40' \
+    '7.102	type: test	area: model	test(finding): pin fingerprint boundary behaviour at internal/model/finding.go:56' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
