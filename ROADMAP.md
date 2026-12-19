@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-18T18:10Z (PR #407: docs consistency tests and Go 1.27.5)
+Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.95 to 7.98, PR #408)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
@@ -40,7 +40,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 90 | 94 | 95% |
+| 7 (backlog) | Backlog | 94 | 98 | 95% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -321,6 +321,10 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.92** test(policy): preserve TOML positions and quoted keys while ignoring unrelated errors. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `parseDetail` directly (#352).
 - [x] **7.93** test(policy): require a complete 56-byte seed-shaped token with a valid prefix. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `containsSeed` directly (#353).
 - [x] **7.94** test(policy): match the mixed-case base32 alphabet for all 256 byte values. S. Deps: 2.4. Done when: `internal/policy/decode_test.go` checks `base32Byte` directly (#354).
+- [x] **7.95** test(errors): pin `Error` boundary behaviour at `internal/policy/errors.go:40`. S. Deps: none. Done when: `internal/policy/errors_test.go` pins `(*Error).Error()` for zero-value, empty-detail, and non-empty-detail inputs. (done 2026-12-17; issue #355)
+- [x] **7.96** test(errors): pin `Is` boundary behaviour at `internal/policy/errors.go:47`. S. Deps: none. Done when: `internal/policy/errors_test.go` pins `(*Error).Is()` returning false for nil, non-`*Error`, and different `ErrorKind`, and true for matching `ErrorKind`. (done 2026-12-17; issue #356)
+- [x] **7.97** test(errors): pin `withDetail` boundary behaviour at `internal/policy/errors.go:76`. S. Deps: none. Done when: `internal/policy/errors_test.go` pins `withDetail` for empty-detail and non-empty-detail inputs. (done 2026-12-17; issue #357)
+- [x] **7.98** test(roles): pin `roleFloors` boundary behaviour at `internal/policy/roles.go:19`. S. Deps: none. Done when: `internal/policy/roles_test.go` pins `roleFloors` returning a non-nil empty map for unknown roles and the expected floor map for `model.RoleIssuer`. (done 2026-12-17; issue #358)
 
 ## 6. Dependency map (critical path)
 
@@ -372,6 +376,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-17 21:48 | Tasks 7.95 to 7.98 (close #355, #356, #357, #358): pin boundary behaviour of `(*Error).Error`, `(*Error).Is`, and `withDetail` in `internal/policy/errors_test.go`, and `roleFloors` in `internal/policy/roles_test.go`. | 7.95, 7.96, 7.97, 7.98 |
 | 2026-12-18 | Test file loading, TOML diagnostics, seed token boundaries and base32 bytes directly (#351–354). | 7.91–7.94 |
 | 2026-11-30 | Docs sync after task 5.12 merged: `scripts/sync_readme.py` regenerated the README metrics block and the two count badges, which had stayed at 17 rules and 369 tests while `main` carried 18 and 381, and the overview heading on `site/index.html` now reads "Eighteen rules" instead of "Sixteen". No code, no test and no rule changed in this pull request. | 5.12 |
 | 2026-11-30 | Task 5.12 lands on `main`: the five coordinator commits were rebased from `feat/5.12-coordinator-docs-site` onto `cad41dd`, dropping `88ee828` because it is the pre-squash copy of the `--fail-on info` change that `main` already carries. Every doc conflict `git merge-tree` reported came from that duplicate base and none survived the rebase, and no code changed in the move. | 5.12 |
