@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.115 to 7.118, PR #413)
+Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.119 to 7.122, PR #414)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
@@ -40,7 +40,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 114 | 118 | 96% |
+| 7 (backlog) | Backlog | 118 | 122 | 96% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -345,6 +345,10 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.116** test(diff): pin DiffMarkdown boundary behaviour at `internal/report/diff.go:118`. M. Deps: 5.2. Done when: `internal/report/diff_test.go` adds `TestDiffMarkdownBoundary` covering writer errors on both paths, a zero-value report falling back to `model.BaselineBanner` with no drift, and a representative multi-account drift report covering missing, unbaselined, in-sync, threshold, signer, flag, home-domain and Markdown-sanitized strings. (done 2026-12-18; issue #378)
 - [x] **7.117** test(json): pin prepareFacts boundary behaviour at `internal/report/json.go:96`. M. Deps: 3.7. Done when: `internal/report/json_test.go` adds `TestPrepareFactsBoundary` asserting `prepareFacts(nil)` returns nil, an empty struct returns a distinct copy with nil inner blocks, nil optional string pointers stay nil, and a populated block is deep-copied and sanitized without mutating caller inputs. (done 2026-12-18; issue #382)
 - [x] **7.118** test(json): pin sanitizeData boundary behaviour at `internal/report/json.go:152`. M. Deps: 2.5, 2.6. Done when: `internal/report/json_test.go` adds `TestSanitizeDataBoundary` asserting `sanitizeData(nil)` returns nil, an empty map returns a non-nil empty map, and representative entries sanitize both keys and values without mutating the caller's map. (done 2026-12-18; issue #384)
+- [x] **7.119** test(validate): pin `validRuleID` boundary behaviour at `internal/policy/validate.go:257`. M. Deps: 2.4. Done when: `internal/policy/validate_test.go` calls `validRuleID` with boundary inputs asserting false and representative valid inputs asserting true, failing on behaviour change. (done 2026-12-18; issue #373)
+- [x] **7.120** test(validate): pin `Acceptable` boundary behaviour at `internal/policy/validate.go:275`. M. Deps: 2.4. Done when: `internal/policy/validate_test.go` calls `Acceptable` with non-acceptable boundary inputs asserting false and representative acceptable inputs asserting true, failing on behaviour change. (done 2026-12-18; issue #374)
+- [x] **7.121** test(diff): pin `DiffJSON` boundary behaviour at `internal/report/diff.go:103`. M. Deps: 5.2. Done when: `internal/report/diff_test.go` tests writer error propagation, zero-value encoding, HTML metacharacter preservation and representative drift round-trip, failing on behaviour change. (done 2026-12-18; issue #377)
+- [x] **7.122** test(exit): pin `Exit` boundary behaviour at `internal/report/exit.go:8`. M. Deps: 2.6. Done when: `internal/report/exit_test.go` calls `Exit` with empty reports and findings below `failOn` asserting `model.ExitPass`, plus representative non-boundary inputs asserting `model.ExitFindings`, failing on behaviour change. (done 2026-12-18; issue #379)
 
 ## 6. Dependency map (critical path)
 
@@ -396,6 +400,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-18 | Tasks 7.119 to 7.122 (close #373, #374, #377, #379): add focused boundary tests for `validRuleID` and `Acceptable` in `internal/policy/validate_test.go`, `DiffJSON` in `internal/report/diff_test.go`, and `Exit` in `internal/report/exit_test.go`, with matching `backlog()` rows in `scripts/generate_issues.sh`, `project_structure.md` updated for `validate_test.go`, and `go.mod` patch-bumped to Go 1.27.5 (D-10) for stdlib advisories GO-2026-7052, GO-2026-7051, GO-2026-7049 and GO-2026-7038. No production code changed. | 7.119, 7.120, 7.121, 7.122, D-10 |
 | 2026-12-18 | test(report): add focused boundary tests for `DiffText`, `DiffMarkdown`, `prepareFacts` and `sanitizeData` in `internal/report/diff_test.go` and `internal/report/json_test.go` (issues #376, #378, #382, #384), and bump the `go.mod` Go directive from `1.27.4` to `1.27.5` to clear stdlib advisories GO-2026-7052, GO-2026-7051, GO-2026-7049 and GO-2026-7038 in `ci / vuln` (D-10). | 7.115, 7.116, 7.117, 7.118 |
 | 2026-12-18 | Tasks 7.111 to 7.114 (close #362, close #363, close #364, close #366): add focused boundary tests for `(*Config).ExpectedPassphrase` in `internal/policy/roles_test.go` and for `(*Config).validate`, `validNetwork` and `loopbackHost` in `internal/policy/validate_test.go`; update `scripts/generate_issues.sh` backlog rows and `project_structure.md`; bump `go.mod` patch toolchain from `1.27.4` to `1.27.5` (D-10) so `govulncheck` clears GO-2026-7052, GO-2026-7051, GO-2026-7049 and GO-2026-7038. No production code changed. | 7.111, 7.112, 7.113, 7.114, D-10 |
 | 2026-12-18 | Tasks 7.107 to 7.110 (close #380, close #381, close #383, close #385): added `internal/report/json_test.go` pinning boundary and representative behaviour for `JSON`, `prepare` and `sanitizePointer`, and added `TestMarkdownBoundaryAndRepresentative` in `internal/report/markdown_test.go` pinning `Markdown` writer errors, zero-report output and mixed normal/missing/skipped account rendering. Updated `project_structure.md` and `scripts/generate_issues.sh`. No production code changed. | 7.107, 7.108, 7.109, 7.110 |

@@ -86,6 +86,7 @@ guage/
       validate_test.go                     # focused boundary tests for Config.validate, validNetwork and loopbackHost (7.112 to 7.114)
       example_seed_test.go                 # scans the shipped example and policy fixtures for seed-shaped tokens (7.81)
       unknown_keys_test.go                 # one load names every unknown key, sorted, never a value (7.31)
+      validate_test.go                     # boundary behaviour tests for validRuleID and Acceptable (7.119, 7.120)
     source/
       source.go                           # Source interface and the passphrase comparison
       {horizon,http,errors}.go             # Horizon client: caps, retries, strict decode (2.7)

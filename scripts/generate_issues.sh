@@ -203,6 +203,10 @@ backlog() {
     '7.116	type: test	area: report	test(diff): pin DiffMarkdown boundary behaviour' \
     '7.117	type: test	area: report	test(json): pin prepareFacts boundary behaviour' \
     '7.118	type: test	area: report	test(json): pin sanitizeData boundary behaviour' \
+    '7.119	type: test	area: policy	test(validate): pin validRuleID boundary behaviour' \
+    '7.120	type: test	area: policy	test(validate): pin Acceptable boundary behaviour' \
+    '7.121	type: test	area: report	test(diff): pin DiffJSON boundary behaviour' \
+    '7.122	type: test	area: report	test(exit): pin Exit boundary behaviour' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
