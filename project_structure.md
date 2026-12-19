@@ -106,8 +106,9 @@ guage/
     report/
       {text,json,exit}.go                  # P0 renderers, the fact block ahead of the findings, limits footer and outcome mapping (2.6, 3.7)
       markdown.go                         # P1 output: escaped values, fenced evidence, limits footer (5.3)
-      markdown_test.go                    # golden, hostile markup built from fragments, fencing, wording and footer (5.3)
+      markdown_test.go                    # golden, hostile markup built from fragments, fencing, wording, footer and boundary cases (5.3, 7.110)
       report_test.go                      # golden files, sanitization, determinism, exit tests and the fact block in both formats
+      json_test.go                        # focused boundary and representative tests for JSON, prepare and sanitizePointer (7.107 to 7.109)
       json_sanitize_test.go               # exhaustive decoded-JSON string walk and sanitizer cap (7.78)
       schema_version_test.go              # strict v1 envelope decode and unknown-key refusal (7.79)
       partial_test.go                     # normal, missing and skipped accounts in one report (7.80)

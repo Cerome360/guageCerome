@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.103 to 7.106, PR #410)
+Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.107 to 7.110, PR #411)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
@@ -40,7 +40,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 102 | 106 | 96% |
+| 7 (backlog) | Backlog | 106 | 110 | 96% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -333,6 +333,10 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.104** test(roles): pin ExpectsHomeDomain boundary behaviour at internal/policy/roles.go:113. M. Deps: 3.4. Done when: `internal/policy/roles_test.go` adds `TestExpectsHomeDomainBoundary` asserting empty, unknown, case-mismatched, whitespace-padded and non-issuer roles return false while `RoleIssuer` returns true; `go test ./internal/policy -run TestExpectsHomeDomainBoundary -race -count=1` passes. (done 2026-12-18; issue #360)
 - [x] **7.105** test(roles): pin AllowsExpectLocked boundary behaviour at internal/policy/roles.go:123. M. Deps: 3.4. Done when: `internal/policy/roles_test.go` adds `TestAllowsExpectLockedBoundary` asserting empty, unknown, case-mismatched, whitespace-padded and non-issuer roles return false while `RoleIssuer` returns true; `go test ./internal/policy -run TestAllowsExpectLockedBoundary -race -count=1` passes. (done 2026-12-18; issue #361)
 - [x] **7.106** test(validate): pin nonAcceptable boundary behaviour at internal/policy/validate.go:283. M. Deps: 2.4. Done when: `internal/policy/validate_test.go` adds `TestNonAcceptableBoundary` asserting empty, whitespace, unknown, case-mismatched, near-miss and acceptable rules return false while all four non-acceptable rules return true; `go test ./internal/policy -run TestNonAcceptableBoundary -race -count=1` passes. (done 2026-12-18; issue #375)
+- [x] **7.107** test(json): pin `JSON` boundary behaviour at `internal/report/json.go:19`. M. Deps: none. Done when: `internal/report/json_test.go` calls `JSON` with boundary inputs (failing writer error propagation, zero report envelope with empty accounts array and limits, unescaped HTML characters) and a representative report, and fails if the behaviour changes. (done 2026-12-18; issue #380)
+- [x] **7.108** test(json): pin `prepare` boundary behaviour at `internal/report/json.go:38`. M. Deps: none. Done when: `internal/report/json_test.go` calls `prepare` with boundary inputs (zero report, nil collections normalized to empty slices while nil data and facts stay nil) and a representative report with hostile strings and unsorted findings, asserting detached sanitized copy and sorted findings. (done 2026-12-18; issue #381)
+- [x] **7.109** test(json): pin `sanitizePointer` boundary behaviour at `internal/report/json.go:144`. M. Deps: none. Done when: `internal/report/json_test.go` calls `sanitizePointer` with `nil`, empty string, controls-only string and representative clean and mixed inputs, asserting `nil` returns `nil`, non-nil returns a distinct sanitized copy and caller input is untouched. (done 2026-12-18; issue #383)
+- [x] **7.110** test(markdown): pin `Markdown` boundary behaviour at `internal/report/markdown.go:20`. M. Deps: none. Done when: `internal/report/markdown_test.go` calls `Markdown` with boundary inputs (failing writer error propagation, zero report empty summary and limits footer) and a representative report covering normal, missing and skipped accounts, asserting sections, counts and exit code. (done 2026-12-18; issue #385)
 
 ## 6. Dependency map (critical path)
 
@@ -384,6 +388,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-18 | Tasks 7.107 to 7.110 (close #380, close #381, close #383, close #385): added `internal/report/json_test.go` pinning boundary and representative behaviour for `JSON`, `prepare` and `sanitizePointer`, and added `TestMarkdownBoundaryAndRepresentative` in `internal/report/markdown_test.go` pinning `Markdown` writer errors, zero-report output and mixed normal/missing/skipped account rendering. Updated `project_structure.md` and `scripts/generate_issues.sh`. No production code changed. | 7.107, 7.108, 7.109, 7.110 |
 | 2026-12-18 | test(policy): add focused boundary and representative tests for `SeverityFor`, `ExpectsHomeDomain`, `AllowsExpectLocked` in `internal/policy/roles_test.go` and `nonAcceptable` in `internal/policy/validate_test.go` (issues #359, #360, #361, #375). | 7.103, 7.104, 7.105, 7.106 |
 | 2026-12-17 | test(model): add focused boundary and representative unit tests for `IdentityFacts.Validate` (`internal/model/facts_test.go`) and `NewFinding`, `SortFindings`, `fingerprint` (`internal/model/finding_test.go`), closing #335, #336, #337, and #338. | 7.99, 7.100, 7.101, 7.102 |
 | 2026-12-17 21:48 | Tasks 7.95 to 7.98 (close #355, #356, #357, #358): pin boundary behaviour of `(*Error).Error`, `(*Error).Is`, and `withDetail` in `internal/policy/errors_test.go`, and `roleFloors` in `internal/policy/roles_test.go`. | 7.95, 7.96, 7.97, 7.98 |
