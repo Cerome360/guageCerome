@@ -379,3 +379,39 @@ func TestAllowsExpectLockedBoundary(t *testing.T) {
 		})
 	}
 }
+
+func TestRoleFloorsBoundaries(t *testing.T) {
+	t.Parallel()
+
+	t.Run("unknown role returns non-nil empty map", func(t *testing.T) {
+		t.Parallel()
+		for _, role := range []model.Role{"", model.Role("unknown")} {
+			got := roleFloors(role)
+			if got == nil {
+				t.Fatalf("roleFloors(%q) = nil, want non-nil empty map", role)
+			}
+			if len(got) != 0 {
+				t.Fatalf("roleFloors(%q) = %v, want empty map", role, got)
+			}
+		}
+	})
+
+	t.Run("issuer role returns expected floors", func(t *testing.T) {
+		t.Parallel()
+		got := roleFloors(model.RoleIssuer)
+		want := map[string]model.Severity{
+			"sig-single-key-high":      model.SevHigh,
+			"flag-drift":               model.SevHigh,
+			"flag-undeclared-clawback": model.SevHigh,
+			"sig-unexpected-signer":    model.SevHigh,
+		}
+		if len(got) != len(want) {
+			t.Fatalf("len(roleFloors(issuer)) = %d, want %d", len(got), len(want))
+		}
+		for ruleID, wantSev := range want {
+			if gotSev, ok := got[ruleID]; !ok || gotSev != wantSev {
+				t.Fatalf("roleFloors(issuer)[%q] = (%v, %v), want (%v, true)", ruleID, gotSev, ok, wantSev)
+			}
+		}
+	})
+}

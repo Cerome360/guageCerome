@@ -11,6 +11,8 @@ because the shape an Appendix B scenario needs cannot be produced without
 submitting a transaction, which this project forbids itself. No such account
 exists on any network and nothing here is fetched at test time.
 
+The table lists all eighteen files: six captured (five from testnet and one from mainnet) and twelve built.
+
 | File | Kind | Appendix B scenario | Subject |
 | --- | --- | --- | --- |
 | `root-testnet.json` | captured | none (the network root) | the endpoint itself, `history_latest_ledger` 5466897 |
