@@ -78,7 +78,7 @@
 
         <section class="section">
           <h2>Prerequisites</h2>
-          <p>Go 1.27.4 or newer. No credentials, no wallet, no Stellar SDK and no configuration beyond the command. Gauge reads public Horizon data over HTTPS, so a network that reaches <code>horizon-testnet.stellar.org</code> is enough for the first run.</p>
+          <p>Go 1.27.5 or newer. No credentials, no wallet, no Stellar SDK and no configuration beyond the command. Gauge reads public Horizon data over HTTPS, so a network that reaches <code>horizon-testnet.stellar.org</code> is enough for the first run.</p>
           <div class="code" data-copy>
             <div class="code-label"><span>Shell</span></div>
             <pre>git clone https://github.com/posture-sec/guage
@@ -190,7 +190,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
       - run: go build -o stellar-gauge ./cmd/stellar-gauge
       - name: Audit the declared accounts
         run: ./stellar-gauge audit --config gauge.toml --format json &gt; report.json
