@@ -75,6 +75,12 @@ def build_badge_json(label: str, message: str, color: str) -> dict[str, object]:
     }
 
 
+def render_badge(data: dict[str, object]) -> str:
+    """The one place a badge is formatted. Sorted keys and a fixed indent keep the committed
+    badge files byte stable, so a regeneration that changes nothing shows no diff."""
+    return json.dumps(data, indent=2, sort_keys=True) + "\n"
+
+
 def sync(*, check: bool = False) -> bool:
     test_count = count_tests()
     rule_count = count_rules()
@@ -96,7 +102,7 @@ def sync(*, check: bool = False) -> bool:
 
     # Check/write badge JSONs
     for path, data in badges.items():
-        rendered = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        rendered = render_badge(data)
         if path.exists():
             current = path.read_text(encoding="utf-8")
             if current != rendered:
