@@ -44,6 +44,7 @@ func sampleDiffReport(hasDiff bool) model.DiffReport {
 	}
 	return d
 }
+
 func TestDiffText(t *testing.T) {
 	// 1. Clean report
 	var bufClean bytes.Buffer
@@ -86,6 +87,7 @@ func TestDiffText(t *testing.T) {
 		t.Errorf("drift report missing home domain change")
 	}
 }
+
 func TestDiffJSON(t *testing.T) {
 	var buf bytes.Buffer
 	if err := report.DiffJSON(&buf, sampleDiffReport(true)); err != nil {
@@ -108,6 +110,7 @@ func TestDiffJSON(t *testing.T) {
 		t.Errorf("JSON output missing limits")
 	}
 }
+
 func TestDiffMarkdown(t *testing.T) {
 	var buf bytes.Buffer
 	if err := report.DiffMarkdown(&buf, sampleDiffReport(true)); err != nil {
@@ -124,12 +127,15 @@ func TestDiffMarkdown(t *testing.T) {
 		t.Errorf("Markdown output missing added signer")
 	}
 }
+
 type failingWriter struct {
 	err error
 }
+
 func (f failingWriter) Write(_ []byte) (int, error) {
 	return 0, f.err
 }
+
 func TestDiffJSONBoundaries(t *testing.T) {
 	t.Parallel()
 
