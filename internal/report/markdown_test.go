@@ -2,6 +2,7 @@ package report
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 
@@ -163,4 +164,113 @@ func TestMarkdownIsDeterministicAndDoesNotMutate(t *testing.T) {
 		input.Accounts[0].Findings[0].RuleID != fresh.Accounts[0].Findings[0].RuleID {
 		t.Fatal("Markdown changed the report it was given")
 	}
+}
+
+func TestMarkdownBoundaryAndRepresentative(t *testing.T) {
+	t.Parallel()
+
+	t.Run("writer error is returned", func(t *testing.T) {
+		t.Parallel()
+		wantErr := errors.New("broken pipe")
+		err := Markdown(failingWriter{err: wantErr}, model.Report{ToolVersion: "0.0.0-test"})
+		if !errors.Is(err, wantErr) {
+			t.Fatalf("Markdown() error = %v, want %v", err, wantErr)
+		}
+	})
+
+	t.Run("zero report succeeds with empty summary and limits footer", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		if err := Markdown(&buf, model.Report{}); err != nil {
+			t.Fatalf("Markdown(zero) error = %v, want nil", err)
+		}
+		out := buf.String()
+		for _, want := range []string{
+			"# Gauge posture report\n",
+			"- tool: Gauge \n",
+			"- network: \n",
+			"- ledger: 0\n",
+			"\nNo accounts were checked.\n",
+			"\n## Result\n\n- findings: 0 (0 high, 0 warn, 0 info), 0 accepted\n- exit code: 0\n",
+			"\n**Limits.** " + Limits + "\n",
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("zero markdown report missing %q:\n%s", want, out)
+			}
+		}
+	})
+
+	t.Run("representative report with normal, missing and skipped accounts renders sections and counts", func(t *testing.T) {
+		t.Parallel()
+		accepted := model.NewFinding("flag-drift", model.SevWarn, accountOne, "flags drifted", "ev-accepted")
+		accepted.Accepted = true
+
+		r := model.Report{
+			ToolVersion: "0.2.0",
+			Network:     "Test SDF Network ; September 2015",
+			Ledger:      500001,
+			Accounts: []model.AccountReport{
+				{
+					Snapshot: model.AccountSnapshot{
+						ID:         accountOne,
+						Endpoint:   "https://horizon-testnet.stellar.org",
+						Ledger:     500000,
+						Sequence:   "123",
+						Thresholds: model.Thresholds{Low: 1, Medium: 2, High: 2},
+						Signers: []model.Signer{
+							{Key: accountOne, Type: model.SignerEd25519, Weight: 2},
+						},
+						Flags:      model.Flags{AuthRequired: true},
+						HomeDomain: "example.com",
+					},
+					Facts: &model.AccountFacts{
+						Reachability: &model.Reachability{Low: value(1), Medium: value(1), High: value(1)},
+						Declared:     &model.DeclaredFacts{Role: model.RoleTreasury},
+					},
+					Findings: []model.Finding{
+						model.NewFinding("sig-single-key-high", model.SevHigh, accountOne, "one key controls high", "minimum signers: 1"),
+						accepted,
+					},
+				},
+				{
+					Snapshot: model.AccountSnapshot{ID: accountTwo, Endpoint: "https://horizon-testnet.stellar.org"},
+					Missing:  true,
+					Findings: []model.Finding{
+						model.NewFinding("acct-missing", model.SevHigh, accountTwo, "account missing", "not found"),
+					},
+				},
+				{
+					Snapshot: model.AccountSnapshot{ID: accountOne},
+					Skipped:  "network mismatch",
+				},
+			},
+			ExitCode: model.ExitFindings,
+		}
+
+		var buf bytes.Buffer
+		if err := Markdown(&buf, r); err != nil {
+			t.Fatalf("Markdown(representative) error = %v, want nil", err)
+		}
+		out := buf.String()
+		for _, want := range []string{
+			"# Gauge posture report\n",
+			"- tool: Gauge 0.2.0\n",
+			"- network: Test SDF Network ; September 2015\n",
+			"- ledger: 500001\n",
+			"## Account " + accountOne,
+			"### Signers (1)",
+			"### Declared",
+			"- state: not found on this endpoint (never created, or merged)",
+			"- state: no state read: network mismatch",
+			"#### \\[high\\] sig-single-key-high",
+			"#### \\[warn\\] flag-drift (accepted)",
+			"- findings: 3 (2 high, 1 warn, 0 info), 1 accepted",
+			"- exit code: 1",
+			"**Limits.** " + Limits,
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("representative markdown report missing %q:\n%s", want, out)
+			}
+		}
+	})
 }
