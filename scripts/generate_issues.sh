@@ -207,6 +207,9 @@ backlog() {
     '7.120	type: test	area: policy	test(validate): pin Acceptable boundary behaviour' \
     '7.121	type: test	area: report	test(diff): pin DiffJSON boundary behaviour' \
     '7.122	type: test	area: report	test(exit): pin Exit boundary behaviour' \
+    '7.123	type: test	area: policy	test(validate): pin validSignerKey boundary behaviour' \
+    '7.124	type: test	area: policy	test(validate): pin validHostRune boundary behaviour' \
+    '7.125	type: test	area: policy	test(validate): pin Acceptance.validate boundary behaviour' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \
