@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.107 to 7.110, PR #411)
+Last updated: 2026-12-18T23:59Z (test boundaries: tasks 7.111 to 7.114, PR #412)
 Roadmap version: 3
 
 This file is the single source of truth for remaining work. It is read before every task and updated after every change.
@@ -40,7 +40,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 106 | 110 | 96% |
+| 7 (backlog) | Backlog | 110 | 114 | 96% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -337,6 +337,10 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.108** test(json): pin `prepare` boundary behaviour at `internal/report/json.go:38`. M. Deps: none. Done when: `internal/report/json_test.go` calls `prepare` with boundary inputs (zero report, nil collections normalized to empty slices while nil data and facts stay nil) and a representative report with hostile strings and unsorted findings, asserting detached sanitized copy and sorted findings. (done 2026-12-18; issue #381)
 - [x] **7.109** test(json): pin `sanitizePointer` boundary behaviour at `internal/report/json.go:144`. M. Deps: none. Done when: `internal/report/json_test.go` calls `sanitizePointer` with `nil`, empty string, controls-only string and representative clean and mixed inputs, asserting `nil` returns `nil`, non-nil returns a distinct sanitized copy and caller input is untouched. (done 2026-12-18; issue #383)
 - [x] **7.110** test(markdown): pin `Markdown` boundary behaviour at `internal/report/markdown.go:20`. M. Deps: none. Done when: `internal/report/markdown_test.go` calls `Markdown` with boundary inputs (failing writer error propagation, zero report empty summary and limits footer) and a representative report covering normal, missing and skipped accounts, asserting sections, counts and exit code. (done 2026-12-18; issue #385)
+- [x] **7.111** test(roles): pin `(*Config).ExpectedPassphrase` boundary behaviour at `internal/policy/roles.go:130`. M. Deps: none. Done when: `internal/policy/roles_test.go` calls `ExpectedPassphrase` on an empty network (asserting empty string) and representative non-boundary inputs (`mainnet`, `testnet`, custom passphrase, case and whitespace variants). (done 2026-12-18; issue #362)
+- [x] **7.112** test(validate): pin `(*Config).validate` boundary behaviour at `internal/policy/validate.go:14`. M. Deps: none. Done when: `internal/policy/validate_test.go` exercises zero/invalid version, network, endpoint, empty/invalid/duplicate accounts, invalid/duplicate accepts and representative valid configs. (done 2026-12-18; issue #363)
+- [x] **7.113** test(validate): pin `validNetwork` boundary behaviour at `internal/policy/validate.go:57`. M. Deps: none. Done when: `internal/policy/validate_test.go` tables boundary rejections (empty, whitespace, case, missing separator, 201-byte cap, control/DEL bytes) and valid networks including the 200-byte boundary. (done 2026-12-18; issue #364)
+- [x] **7.114** test(validate): pin `loopbackHost` boundary behaviour at `internal/policy/validate.go:104`. M. Deps: none. Done when: `internal/policy/validate_test.go` tables boundary rejections (empty, whitespace, trailing dot, subdomain, unspecified, outside 127/8, bracketed IPv6, private/public hosts) and loopback inputs (`localhost` case-insensitivity, 127.0.0.0/8, `::1` and IPv4-mapped loopback). (done 2026-12-18; issue #366)
 
 ## 6. Dependency map (critical path)
 
@@ -388,6 +392,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-18 | Tasks 7.111 to 7.114 (close #362, close #363, close #364, close #366): add focused boundary tests for `(*Config).ExpectedPassphrase` in `internal/policy/roles_test.go` and for `(*Config).validate`, `validNetwork` and `loopbackHost` in `internal/policy/validate_test.go`; update `scripts/generate_issues.sh` backlog rows and `project_structure.md`; bump `go.mod` patch toolchain from `1.27.4` to `1.27.5` (D-10) so `govulncheck` clears GO-2026-7052, GO-2026-7051, GO-2026-7049 and GO-2026-7038. No production code changed. | 7.111, 7.112, 7.113, 7.114, D-10 |
 | 2026-12-18 | Tasks 7.107 to 7.110 (close #380, close #381, close #383, close #385): added `internal/report/json_test.go` pinning boundary and representative behaviour for `JSON`, `prepare` and `sanitizePointer`, and added `TestMarkdownBoundaryAndRepresentative` in `internal/report/markdown_test.go` pinning `Markdown` writer errors, zero-report output and mixed normal/missing/skipped account rendering. Updated `project_structure.md` and `scripts/generate_issues.sh`. No production code changed. | 7.107, 7.108, 7.109, 7.110 |
 | 2026-12-18 | test(policy): add focused boundary and representative tests for `SeverityFor`, `ExpectsHomeDomain`, `AllowsExpectLocked` in `internal/policy/roles_test.go` and `nonAcceptable` in `internal/policy/validate_test.go` (issues #359, #360, #361, #375). | 7.103, 7.104, 7.105, 7.106 |
 | 2026-12-17 | test(model): add focused boundary and representative unit tests for `IdentityFacts.Validate` (`internal/model/facts_test.go`) and `NewFinding`, `SortFindings`, `fingerprint` (`internal/model/finding_test.go`), closing #335, #336, #337, and #338. | 7.99, 7.100, 7.101, 7.102 |

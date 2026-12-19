@@ -211,6 +211,56 @@ func TestSeverityForOnInputItDoesNotKnow(t *testing.T) {
 	}
 }
 
+func TestConfigExpectedPassphrase(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		network string
+		want    string
+	}{
+		{
+			name:    "empty network returns empty string",
+			network: "",
+			want:    "",
+		},
+		{
+			name:    "mainnet resolves to public passphrase",
+			network: "mainnet",
+			want:    "Public Global Stellar Network ; September 2015",
+		},
+		{
+			name:    "testnet resolves to test passphrase",
+			network: "testnet",
+			want:    "Test SDF Network ; September 2015",
+		},
+		{
+			name:    "custom passphrase passes through unchanged",
+			network: "Private Network ; 2026",
+			want:    "Private Network ; 2026",
+		},
+		{
+			name:    "uppercase network name is not aliased",
+			network: "MAINNET",
+			want:    "MAINNET",
+		},
+		{
+			name:    "whitespace-padded network name is not trimmed",
+			network: " testnet ",
+			want:    " testnet ",
+		},
+	}
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			cfg := &Config{Network: tt.network}
+			if got := cfg.ExpectedPassphrase(); got != tt.want {
+				t.Fatalf("(&Config{Network: %q}).ExpectedPassphrase() = %q, want %q", tt.network, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestSeverityForBoundary(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {

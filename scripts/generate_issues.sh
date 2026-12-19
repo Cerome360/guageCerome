@@ -195,6 +195,10 @@ backlog() {
     '7.108	type: test	area: report	test(json): pin prepare boundary behaviour at internal/report/json.go:38' \
     '7.109	type: test	area: report	test(json): pin sanitizePointer boundary behaviour at internal/report/json.go:144' \
     '7.110	type: test	area: report	test(markdown): pin Markdown boundary behaviour at internal/report/markdown.go:20' \
+    '7.111	type: test	area: policy	test(roles): pin ExpectedPassphrase boundary behaviour at internal/policy/roles.go:130' \
+    '7.112	type: test	area: policy	test(validate): pin validate boundary behaviour at internal/policy/validate.go:14' \
+    '7.113	type: test	area: policy	test(validate): pin validNetwork boundary behaviour at internal/policy/validate.go:57' \
+    '7.114	type: test	area: policy	test(validate): pin loopbackHost boundary behaviour at internal/policy/validate.go:104' \
     'G1	type: test	area: rules	gate: every P0 requirement has passing tests' \
     'G2	type: test	area: rules	gate: every scenario has a fixture and expected findings' \
     'G3	type: test	area: cli	gate: fail-closed paths all exit non-zero' \

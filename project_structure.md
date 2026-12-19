@@ -82,6 +82,8 @@ guage/
       coordinator_test.go                  # coordinator policy field loading, normalization and ErrCoordinator validation tests (5.12)
       {endpoint_shape,syntax_position,empty_policy}_test.go # load boundary cases for base URLs, parse positions and empty declarations (7.65 to 7.67)
       {accept,roles,roles_keys,roles_mutation,seed_shape,home_domain,validate}_test.go # acceptance refusals, 16x5 role-floor table, seed shape rejection, SEP-1 home domain labels, nonAcceptable and role boundary tests (3.4, 7.54 to 7.56, 7.63, 7.64, 7.91 to 7.94)
+      {accept,roles,roles_keys,roles_mutation,seed_shape,home_domain}_test.go # acceptance refusals, 16x5 role-floor table, seed shape rejection, SEP-1 home domain labels and isolation (3.4, 7.54 to 7.56, 7.63, 7.64)
+      validate_test.go                     # focused boundary tests for Config.validate, validNetwork and loopbackHost (7.112 to 7.114)
       example_seed_test.go                 # scans the shipped example and policy fixtures for seed-shaped tokens (7.81)
       unknown_keys_test.go                 # one load names every unknown key, sorted, never a value (7.31)
     source/
